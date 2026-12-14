@@ -2,6 +2,8 @@
 
 # caseconv
 
+[![Rust CI](https://github.com/amir2robo/caseconv/actions/workflows/ci.yml/badge.svg)](https://github.com/amir2robo/caseconv/actions/workflows/ci.yml)
+
 [فارسی (Persian README)](README.md)
 
 </div>
@@ -15,11 +17,12 @@ A lightweight Rust CLI and library for converting text between common naming cas
 - Zero external dependencies
 - CLI and library API
 - Includes unit tests
+- Automated GitHub Actions CI workflow (formatting, linting, testing, release build, and CLI execution)
 
 ## Installation
 
 ```bash
-git clone https://github.com/amir2robo/caseconv.git
+git clone [https://github.com/amir2robo/caseconv.git](https://github.com/amir2robo/caseconv.git)
 cd caseconv
 cargo build --release
 ```
@@ -30,7 +33,7 @@ To use it as a library:
 
 ```toml
 [dependencies]
-caseconv = { git = "https://github.com/amir2robo/caseconv" }
+caseconv = { git = "[https://github.com/amir2robo/caseconv](https://github.com/amir2robo/caseconv)" }
 ```
 
 ## Usage
@@ -72,8 +75,20 @@ let out = convert("snake", "helloWorld"); // Ok("hello_world")
 - A lowercase-to-uppercase transition (e.g. `helloWorld`) starts a new word.
 - Words are lowercased before rejoining; `camelCase` / `PascalCase` capitalize the appropriate words afterward.
 
-## Tests
+## Tests & Local Checks
 
 ```bash
-cargo test
+cargo fmt --all -- --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test --verbose
 ```
+
+## Continuous Integration (GitHub Actions)
+
+The [`.github/workflows/ci.yml`](.github/workflows/ci.yml) workflow runs on `ubuntu-latest` for every `push` and `pull_request` targeting `main`, as well as manual triggers via `workflow_dispatch`. It executes the following steps in order:
+
+1. **Format check:** `cargo fmt --all -- --check`
+2. **Static analysis (Clippy):** `cargo clippy --all-targets --all-features -- -D warnings`
+3. **Unit & doc tests:** `cargo test --verbose`
+4. **Release build:** `cargo build --release --verbose`
+5. **CLI execution (smoke test):** Runs the compiled release binary against sample inputs (`cargo run --release -- <mode> <text>`)

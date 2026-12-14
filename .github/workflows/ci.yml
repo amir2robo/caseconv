@@ -47,3 +47,11 @@ jobs:
       # 7. Compile the release binary to verify the build succeeds
       - name: Build release binary
         run: cargo build --release --verbose
+
+      # 8. Execute the compiled release binary with sample inputs
+      - name: Run CLI binary
+        run: |
+          cargo run --release -- snake "HelloWorld CLI"
+          cargo run --release -- kebab "github_action_test"
+          cargo run --release -- camel "rust_ci_workflow"
+          cargo run --release -- pascal "case converter tool"

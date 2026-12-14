@@ -1,0 +1,49 @@
+name: Rust CI
+
+on:
+  # Trigger on pushes and pull requests targeting the main branch
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Allow manual runs from the GitHub Actions UI
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  ci:
+    name: Format, Lint, Test, and Build
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Check out the repository code
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Install stable Rust along with rustfmt and clippy components
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      # 3. Cache cargo registry and build artifacts to speed up future runs
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      # 4. Verify code formatting matches rustfmt standards
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      # 5. Run Clippy static analysis and treat warnings as errors
+      - name: Run Clippy linter
+        run: cargo clippy --all-targets --all-features -- -D warnings
+
+      # 6. Execute unit and doc tests
+      - name: Run tests
+        run: cargo test --verbose
+
+      # 7. Compile the release binary to verify the build succeeds
+      - name: Build release binary
+        run: cargo build --release --verbose
